@@ -1,0 +1,658 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#eadbd5">
+<title>حكاية أثير</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700&display=swap');
+
+:root{
+ --ink:#55454d;
+ --muted:#927b83;
+ --rose:#b98798;
+ --paper:#fffaf3;
+ --gold:#c5a879;
+ --plum:#76596c
+}
+
+*{box-sizing:border-box}
+
+html{scroll-behavior:smooth}
+
+body{
+ margin:0;
+ min-height:100vh;
+ color:var(--ink);
+ font-family:Tajawal,sans-serif;
+ background:radial-gradient(ellipse at 50% 0%,#fffaf5 0,#f0e2dc 48%,#ddc7c7 100%);
+ overflow-x:hidden
+}
+
+button{font:inherit;cursor:pointer}
+
+.screen{
+ display:none;
+ min-height:100svh;
+ align-items:center;
+ justify-content:center;
+ padding:28px 16px
+}
+
+.screen.active{display:flex}
+
+#storyScreen{
+ position:relative;
+ overflow:hidden;
+ background:linear-gradient(145deg,#f8eee8,#ead9d8 55%,#d8c1c9)
+}
+
+.story-wrap{
+ position:relative;
+ z-index:2;
+ width:min(820px,100%);
+ text-align:center
+}
+
+.eyebrow{
+ font-size:.78rem;
+ letter-spacing:2px;
+ color:#9c7d88
+}
+
+.story-title{
+ font:400 clamp(2.3rem,7vw,4.5rem)/1.4 Amiri,serif;
+ color:var(--plum);
+ margin:12px 0
+}
+
+.story-subtitle{
+ font:1.2rem/2 Amiri,serif;
+ color:#806a73;
+ margin:0 auto 30px;
+ max-width:650px
+}
+
+.scene{
+ min-height:270px;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ padding:25px 18px;
+ position:relative
+}
+
+.scene-copy{
+ font:400 clamp(1.35rem,3.5vw,2rem)/2 Amiri,serif;
+ max-width:700px;
+ margin:0 auto;
+ min-height:120px;
+ opacity:0;
+ transform:translateY(15px);
+ transition:opacity .8s,transform .8s
+}
+
+.scene-copy.show{
+ opacity:1;
+ transform:translateY(0)
+}
+
+.scene-copy strong{
+ color:#936c7d;
+ font-weight:700
+}
+
+.scene-count{
+ color:#9d858d;
+ font-size:.8rem;
+ margin-top:16px
+}
+
+.story-actions{
+ display:flex;
+ justify-content:center;
+ gap:12px;
+ flex-wrap:wrap;
+ margin-top:20px
+}
+
+.btn{
+ border:0;
+ border-radius:999px;
+ padding:13px 27px;
+ background:#876575;
+ color:white;
+ box-shadow:0 8px 22px #76596c25;
+ transition:.2s
+}
+
+.btn:hover{
+ transform:translateY(-2px);
+ background:#755565
+}
+
+.btn.light{
+ background:#fffaf3;
+ color:#795e69;
+ border:1px solid #e5d4d0;
+ box-shadow:none
+}
+
+.hidden{display:none!important}
+
+#revealScreen{
+ flex-direction:column;
+ text-align:center;
+ gap:24px;
+ background:linear-gradient(145deg,#f8eee8,#e6d4d6)
+}
+
+.reveal-line{
+ font:1.4rem/2 Amiri,serif;
+ color:#826b74
+}
+
+.reveal-book{
+ width:min(260px,65vw);
+ height:330px;
+ position:relative;
+ perspective:1000px;
+ animation:bookFloat 3s ease-in-out infinite
+}
+
+.reveal-cover{
+ position:absolute;
+ inset:0 0 0 12px;
+ border-radius:5px 16px 16px 5px;
+ background:linear-gradient(145deg,#bd91a0,#906c82 70%,#76596c);
+ border:5px solid #d8bfae;
+ box-shadow:inset 0 0 0 2px #f0dfcb,18px 20px 35px #61495935;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ color:#fff8ef
+}
+
+.reveal-cover:after{
+ content:"";
+ position:absolute;
+ right:12px;
+ top:0;
+ bottom:0;
+ width:3px;
+ background:#f0d9c0aa
+}
+
+.reveal-cover h2{
+ font:400 2rem/1.6 Amiri,serif;
+ margin:10px
+}
+
+.reveal-cover p{
+ font:1rem Amiri,serif;
+ margin:0
+}
+
+@keyframes bookFloat{
+ 50%{transform:translateY(-12px) rotateY(-5deg)}
+}
+
+#bookScreen{
+ flex-direction:column;
+ gap:16px
+}
+
+.book-heading{text-align:center}
+
+.book-heading small{color:var(--muted)}
+
+.book-heading h2{
+ font:400 2rem Amiri,serif;
+ margin:4px 0;
+ color:var(--plum)
+}
+
+.book-stage{
+ perspective:1800px;
+ width:min(92vw,760px);
+ height:min(68svh,560px);
+ min-height:420px;
+ display:flex;
+ align-items:center;
+ justify-content:center
+}
+
+.book{
+ width:100%;
+ height:100%;
+ position:relative;
+ transform-style:preserve-3d;
+ filter:drop-shadow(0 24px 25px #644b542b)
+}
+
+.sheet{
+ position:absolute;
+ inset:0;
+ transform-origin:right center;
+ transform-style:preserve-3d;
+ transition:transform 950ms cubic-bezier(.2,.72,.18,1)
+}
+
+.sheet.flipped{transform:rotateY(-180deg)}
+
+.face{
+ position:absolute;
+ inset:0;
+ padding:clamp(24px,5vw,56px);
+ display:flex;
+ flex-direction:column;
+ justify-content:center;
+ align-items:center;
+ text-align:center;
+ background:var(--paper);
+ border-radius:5px 17px 17px 5px;
+ backface-visibility:hidden;
+ -webkit-backface-visibility:hidden;
+ box-shadow:inset -12px 0 18px #8b6a6a0d,0 1px 2px #80656b22;
+ overflow:auto
+}
+
+.face.back{
+ transform:rotateY(180deg);
+ background:#fff8f0
+}
+
+.face h3{
+ font:400 clamp(1.4rem,4vw,2.1rem) Amiri,serif;
+ color:#876575;
+ margin:0 0 18px
+}
+
+.face p{
+ font:400 clamp(1.05rem,2.7vw,1.42rem)/2.15 Amiri,serif;
+ margin:0;
+ max-width:590px;
+ white-space:pre-line
+}
+
+.cover .face{
+ background:linear-gradient(135deg,#bd91a0,#967087 60%,#76596c);
+ color:#fff8ef;
+ border:5px solid #d8bfae;
+ box-shadow:inset 0 0 0 2px #f0dfcb,inset 0 0 45px #60455755
+}
+
+.cover .face h3,
+.cover .face p{color:#fff8ef}
+
+.cover .face .line{
+ height:1px;
+ width:90px;
+ background:#ead6b7;
+ margin:18px
+}
+
+.cover .face.back{
+ background:#f7eee7;
+ color:var(--ink);
+ border:0
+}
+
+.cover .face.back h3{color:#876575}
+
+.book-controls{
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ gap:16px
+}
+
+.round{
+ width:46px;
+ height:46px;
+ border-radius:50%;
+ border:1px solid #d7c2bc;
+ background:#fffaf2;
+ color:#765966;
+ font-size:1.3rem
+}
+
+.round:disabled{
+ opacity:.35;
+ cursor:default
+}
+
+.counter{
+ color:#806b72;
+ min-width:115px;
+ text-align:center;
+ font-size:.9rem
+}
+
+.hint{
+ font-size:.82rem;
+ color:#927b83;
+ text-align:center
+}
+
+@media(max-width:520px){
+ .screen{padding:20px 12px}
+ .scene{min-height:300px}
+ .book-stage{height:65svh;min-height:410px}
+ .face{padding:24px 20px}
+ .book-heading h2{font-size:1.7rem}
+}
+</style>
+</head>
+
+<body>
+
+<section class="screen active" id="storyScreen">
+ <main class="story-wrap">
+
+  <div class="eyebrow">حكاية تُروى على مهل</div>
+
+  <h1 class="story-title">حكاية أثير</h1>
+
+  <p class="story-subtitle">
+   لم تكن تعرف أن بعض ما تفعله سيبقى في ذاكرة أحدهم
+  </p>
+
+  <div class="scene">
+   <p class="scene-copy show" id="sceneCopy"></p>
+   <div class="scene-count" id="sceneCount"></div>
+  </div>
+
+  <div class="story-actions">
+   <button class="btn" id="sceneNext">ابدئي الحكاية</button>
+   <button class="btn light" id="toBook" style="display:none">
+    انتقلي إلى الكتاب
+   </button>
+  </div>
+
+ </main>
+</section>
+
+<section class="screen" id="revealScreen">
+
+ <div class="eyebrow">وكان لا بد لهذه الحكاية أن تترك لك شيئا</div>
+
+ <div class="reveal-book">
+  <div class="reveal-cover">
+   <h2>إلى أثير<br>بكل المحبة</h2>
+   <div style="width:75px;height:1px;background:#ead6b7;margin:12px"></div>
+   <p>كتاب صغير عن أثر كبير</p>
+  </div>
+ </div>
+
+ <p class="reveal-line">هذه المرة، الحكاية مكتوبة لكِ</p>
+
+ <button class="btn" id="openBook">افتحي الكتاب</button>
+
+</section>
+
+<section class="screen" id="bookScreen">
+
+ <header class="book-heading">
+  <small>كتاب صغير عن أثر كبير</small>
+  <h2>إلى أثير، بكل المحبة</h2>
+ </header>
+
+ <div class="book-stage">
+  <div class="book" id="book"></div>
+ </div>
+
+ <div class="book-controls">
+  <button class="round" id="prev" aria-label="الصفحة السابقة">›</button>
+  <div class="counter" id="counter">الغلاف</div>
+  <button class="round" id="next" aria-label="الصفحة التالية">‹</button>
+ </div>
+
+ <div class="hint">قلّبي الصفحات بالسهمين أو بلمس طرف الكتاب</div>
+
+</section>
+
+<script>
+const scenes=[
+ {
+  text:"في حكاية أثير، لم تكن البداية دائمًا حدثًا كبيرًا. أحيانًا تبدأ الحكايات من فكرة، ومن شغف يجد طريقه إلى الحياة."
+ },
+ {
+  text:"كانت ترى في المعرفة أكثر من معلومات تُجمع؛ كانت تراها ميدانًا للتجربة، ومساحة يمكن أن تتحول فيها الأفكار إلى شيء يُبنى ويُرى."
+ },
+ {
+  text:"وحين اتسعت الدائرة من حولها، لم تجعل الطريق حكرًا على من يعرفون كيف يتحدثون أو يلفتون الانتباه. كان لكل موهبة مكان، ولكل عقل فرصة."
+ },
+ {
+  text:"كانت تؤمن أن البدايات الصغيرة تستحق الاحتفاء، وأن الخطوة الأولى قد تحمل في داخلها طريقًا كاملًا لم تتضح ملامحه بعد."
+ },
+ {
+  text:"وربما لم تنتبه أثير إلى أن كلمات التشجيع التي قالتها في لحظات عابرة، قد بقيت طويلًا في ذاكرة من سمعها."
+ },
+ {
+  text:"وهكذا، من أثر الشغف والمشاركة والكلمات، بدأت حكاية أخرى تُكتب… لا لتحكي عن إنجازاتها، بل لتخبرها أن حضورها كان جزءًا جميلًا من تجربة شخص آخر."
+ }
+];
+
+let sceneIndex=0;
+
+const copy=document.getElementById('sceneCopy');
+const count=document.getElementById('sceneCount');
+const nextScene=document.getElementById('sceneNext');
+const toBook=document.getElementById('toBook');
+
+function renderScene(){
+ const s=scenes[sceneIndex];
+
+ copy.classList.remove('show');
+
+ setTimeout(()=>{
+  copy.textContent=s.text;
+  count.textContent=`المشهد ${sceneIndex+1} من ${scenes.length}`;
+  copy.classList.add('show');
+ },180);
+
+ nextScene.textContent=
+  sceneIndex===scenes.length-1
+  ?'اكتملت الحكاية'
+  :'المشهد التالي';
+
+ if(sceneIndex===scenes.length-1){
+  toBook.style.display='inline-block';
+ }
+}
+
+nextScene.addEventListener('click',()=>{
+ if(sceneIndex<scenes.length-1){
+  sceneIndex++;
+  renderScene();
+ }else{
+  showReveal();
+ }
+});
+
+toBook.addEventListener('click',showReveal);
+
+function showReveal(){
+ document.getElementById('storyScreen').classList.remove('active');
+ document.getElementById('revealScreen').classList.add('active');
+}
+
+document.getElementById('openBook').addEventListener('click',()=>{
+ document.getElementById('revealScreen').classList.remove('active');
+ document.getElementById('bookScreen').classList.add('active');
+});
+
+renderScene();
+
+const pages=[
+ {
+  kind:"cover",
+  title:"إلى أثير، بكل المحبة",
+  subtitle:"كتاب صغير عن أثر كبير",
+  backTitle:"إهداء",
+  backText:"ولأن بعض الأشخاص يستحقون أن يُكتب لهم، كانت هذه الصفحات لك"
+ },
+ {
+  title:"بداية لم أكن أتوقعها",
+  text:"لم أكن أعلم أن انضمامي إلى النادي سيقودني إلى معرفة أشخاص أكن لهم كل هذا التقدير، وأن من بين هذه الوجوه سيكون هناك شخص أجد في شغفه ما يلهمني، وفي حضوره ما يجعل التجربة أكثر جمالا"
+ },
+ {
+  title:"ما يوقظه الشغف",
+  text:"من الجميل أن يلتقي الإنسان بمن يذكره بما يحب، ويمنحه من خلال تجربته دافعا للاقتراب أكثر مما يطمح إليه، وربما لا يدرك ذلك الشخص مقدار ما يوقظه في غيره من رغبة وحماس"
+ },
+ {
+  title:"حين يُشارك الشغف",
+  text:"وأحببت أيضا أنكِ لم تجعلي شغفكِ شيئا تحتفظين به لنفسكِ، بل شاركتِه مع من حولكِ، ومنحتِهم فرصة للتعرف إلى جانب من الأشياء التي تحبينها، وربما لا تعلمين كم يعني ذلك لمن لا يزال في بداية طريقه"
+ },
+ {
+  title:"ما تركته كلماتك",
+  text:"أثير، ربما لا تعرفين كم مرة وجدت في حديثك أو في حماسك تجاه ما تحبين شيئا يجعلني أعود إلى نفسي وأتذكر لماذا أحببت هذا المجال منذ البداية"
+ },
+ {
+  title:"امتنان أردت قوله",
+  text:"وأريدكِ أن تعرفي أن ما أكتبه هنا ليس مجرد كلمات تقال بمناسبة نهاية فصل دراسي، بل هو تعبير عن امتنان حقيقي لشخص كان لحضوره مكان خاص في تجربتي، وشعرت أن من الجميل ألا تمر هذه التجربة دون أن أخبره بذلك"
+ },
+ {
+  title:"هدية صغيرة",
+  text:"وربما لا تكفي الكلمات مهما طالت لتصف ما نود قوله، لكنني أردت أن أهديكِ شيئا تحتفظين به، وتعودين إليه متى شئتِ، فتجدين فيه تذكيرا بسيطا بأن هناك من يفرح لرؤيتكِ تمضين نحو ما تحبين"
+ },
+ {
+  title:"إلى ما هو آت",
+  text:"لا أعلم ما الذي تخبئه لكِ الأيام القادمة، لكنني أتمنى أن تكون مليئة بما تحبين، وأن تجدي في كل خطوة جديدة سببا يدعوكِ إلى الفخر بنفسكِ وبكل ما وصلتِ إليه"
+ },
+ {
+  title:"ما شاركتِه بقي",
+  text:"قد تبدو بعض الأشياء عادية لمن يقدمها، لكنها تعني الكثير لمن يتلقاها، ولهذا أردت أن أخبركِ أن ما شاركتِه معنا كان أجمل مما تتصورين، وأنه ترك في تجربتنا شيئا يستحق أن نتذكره"
+ },
+ {
+  title:"ختام لا يشبه الوداع",
+  text:"وفي ختام هذه الصفحات، لا أريد أن أجعل من الكلمات نهاية لشيء جميل، بل أردتها مساحة صغيرة أضع فيها بعض ما لم تسعفني اللحظات لقوله، وأن تصلكِ منها محبتي كما أردتها تماما"
+ }
+];
+
+const book=document.getElementById('book');
+const sheets=[];
+
+function face(content,isBack=false){
+ const el=document.createElement('div');
+
+ el.className='face'+(isBack?' back':'');
+
+ if(content.kind==='cover' && !isBack){
+  el.innerHTML=`
+   <h3>${content.title}</h3>
+   <div class="line"></div>
+   <p>${content.subtitle}</p>
+  `;
+ }else if(content.kind==='dedication'){
+  const p=document.createElement('p');
+  p.textContent=content.text;
+  el.appendChild(p);
+ }else if(content.text){
+  const p=document.createElement('p');
+  p.textContent=content.text;
+  el.appendChild(p);
+ }
+
+ return el;
+}
+
+function addSheet(front,back,index){
+ const s=document.createElement('div');
+
+ s.className='sheet'+(front.kind==='cover'?' cover':'');
+
+ s.appendChild(face(front));
+ s.appendChild(face(back||{title:'',text:''},true));
+
+ s.style.zIndex=String(pages.length-index);
+
+ book.appendChild(s);
+ sheets.push(s);
+}
+
+// الغلاف ثم الإهداء في ظهره، وبعدهما صفحات النص بالترتيب
+
+addSheet(
+ pages[0],
+ {kind:'dedication',text:pages[0].backText},
+ 0
+);
+
+const contentPages=pages.slice(1);
+
+for(let i=0;i<contentPages.length;i+=2){
+ addSheet(
+  contentPages[i],
+  contentPages[i+1],
+  Math.floor(i/2)+1
+ );
+}
+
+let turned=0;
+const max=sheets.length;
+
+function updateBook(){
+
+ sheets.forEach((s,i)=>{
+  s.classList.toggle('flipped',i<turned);
+  s.style.zIndex=String(i<turned?i+1:max-i+10);
+ });
+
+ document.getElementById('counter').textContent=
+  turned===0
+  ?'الغلاف'
+  :turned>=max
+   ?'نهاية الكتاب'
+   :`صفحة ${Math.min(turned*2,pages.length+1)} من ${pages.length+1}`;
+
+ document.getElementById('prev').disabled=turned===0;
+ document.getElementById('next').disabled=turned===max;
+}
+
+function next(){
+ if(turned<max){
+  turned++;
+  updateBook();
+ }
+}
+
+function prev(){
+ if(turned>0){
+  turned--;
+  updateBook();
+ }
+}
+
+document.getElementById('next').addEventListener('click',next);
+document.getElementById('prev').addEventListener('click',prev);
+
+book.addEventListener('click',e=>{
+ const r=book.getBoundingClientRect();
+ const x=e.clientX-r.left;
+
+ if(x<r.width*.35){
+  prev();
+ }else{
+  next();
+ }
+});
+
+document.addEventListener('keydown',e=>{
+ if(!document.getElementById('bookScreen').classList.contains('active'))return;
+
+ if(e.key==='ArrowLeft')next();
+ if(e.key==='ArrowRight')prev();
+});
+
+updateBook();
+</script>
+
+</body>
+</html>
